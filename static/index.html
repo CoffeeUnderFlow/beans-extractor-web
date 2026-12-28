@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beans Extractor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="extractor-card">
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+        <!-- SCREEN 1: sign in with today's date -->
+        <form id="login-form" autocomplete="off">
+            <input type="text" id="date-input" inputmode="numeric" placeholder="Enter today's date" aria-label="Today's date" autofocus>
+            <button type="submit" id="login-btn" class="btn-primary">Enter</button>
+        </form>
+
+        <!-- SCREEN 2: the link box -->
+        <div id="phase-2" hidden>
+            <form id="inspect-form" autocomplete="off">
+                <input type="text" id="url-input" inputmode="url" placeholder="Paste video or media link..." aria-label="Media link">
+                <button type="button" id="inspect-clear" class="inspect-clear" hidden>Clear</button>
+
+                <button type="submit" id="inspect-btn" class="btn-primary">
+                    <span id="btn-text">Paste</span>
+                    <div class="loader-dots" id="btn-loader" hidden>
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                </button>
+
+                <button type="button" id="inspect-stop" class="inspect-stop" title="Stop (Esc)" aria-label="Stop" hidden>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </form>
+            <!-- only shown when today's limit is used up -->
+            <p id="quota" class="hint" hidden></p>
+        </div>
+
+        <!-- SCREEN 3: format / image selection -->
+        <div id="phase-3" class="panel first" hidden>
+
+            <div id="video-ui">
+                <div class="preview-box">
+                    <img id="meta-thumb" src="" alt="Thumbnail" referrerpolicy="no-referrer">
+                    <div class="preview-meta">
+                        <div id="meta-title"></div>
+                        <div id="meta-duration"></div>
+                    </div>
+                </div>
+
+                <p class="section-label">Format</p>
+                <div id="quality-grid" class="quality-grid"></div>
+
+                <button id="download-btn" class="btn-primary" type="button">Download</button>
+            </div>
+
+            <div id="image-ui" hidden>
+                <div class="carousel-viewport">
+                    <button id="carousel-prev" type="button" class="btn-secondary carousel-btn" aria-label="Previous image">&#8592;</button>
+                    <img id="carousel-main-img" src="" alt="Gallery preview" referrerpolicy="no-referrer">
+                    <button id="carousel-next" type="button" class="btn-secondary carousel-btn" aria-label="Next image">&#8594;</button>
+                </div>
+
+                <p class="section-label">Choose Images</p>
+                <div id="image-grid" class="quality-grid"></div>
+
+                <button id="dl-selected-btn" class="btn-primary" type="button">Download Selected</button>
+            </div>
+
+            <button id="back-btn" type="button" class="btn-secondary cancel-btn">Cancel</button>
+        </div>
+
+        <!-- SCREEN 4: downloading -->
+        <div id="progress" class="panel first" hidden aria-live="polite">
+            <p id="progress-title" class="status title"></p>
+            <p id="status" class="status"></p>
+            <div class="bar"><i id="fill"></i></div>
+            <button id="cancel-btn" type="button" class="btn-secondary cancel-btn">Cancel</button>
+        </div>
+
+        <!-- SCREEN 5: done (success or failure) -->
+        <div id="done" class="panel first" hidden aria-live="polite">
+            <p id="done-status" class="status"></p>
+            <a id="save-link" class="btn-primary" hidden>Save file again</a>
+            <button id="another-btn" type="button" class="btn-secondary another-btn">Download another</button>
+        </div>
+
+        <!-- Below the result (done screen), and under the link box when the limit is reached or a link fails -->
+        <div id="app-card" class="panel accent" hidden>
+            <h2 class="card-title">Get the desktop app</h2>
+            <p id="app-reason" class="muted"></p>
+            <ul>
+                <li>No file size or daily limit</li>
+                <li>Playlists, subtitles and parallel downloads</li>
+                <li>Runs on your own connection, so fewer sites block it</li>
+                <li>Free and open source for Windows 10 and 11</li>
+            </ul>
+            <a class="btn-primary" href="https://github.com/CoffeeUnderFlow/Beans-Extractor/releases/latest" target="_blank" rel="noopener">Download from GitHub</a>
+            <p class="hint note">Get the Setup.exe file under Assets. It isn't code-signed, so Windows may warn you: choose More info, then Run anyway.</p>
+        </div>
+    </div>
+
+    <script src="/static/main.js"></script>
+</body>
+
+</html>

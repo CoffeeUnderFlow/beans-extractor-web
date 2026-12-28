@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*.key
+
+# Downloads and temp files made while testing
+downloads/
+tmp/
+*.part
+*.ytdl
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
