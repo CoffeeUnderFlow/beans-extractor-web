@@ -1,40 +1,46 @@
-/* Beans Extractor web: same look as the desktop app.
-   Tokens are copied from the desktop design system. */
+/* Beans Extractor web: same look as the desktop app. */
+/* UI size. Raise it to make everything bigger inside the iframe, lower it to shrink. */
+:root { --ui-scale: 1.2; }
+
+/* 1. TOKENS (theme profile: warm dark / warm light) ------------------------ */
 :root {
-    color-scheme: dark;
-    --bg-main: #0a0a0b; --bg-card: #161618; --bg-header: rgba(10, 10, 11, .85); --bg-input: #1f1f22;
-    --accent: #d97706; --accent-hover: #f59e0b;
-    --text-main: #f5f5f7; --text-muted: #98989f; --border: #2c2c30; --logo-color: #fff;
-    --success: #10b981;
-    --shadow: 0 20px 40px rgba(0, 0, 0, .5); --card-shadow: 0 4px 12px rgba(0, 0, 0, .2);
-    --error-bg: rgba(239, 68, 68, .12); --error-border: rgba(239, 68, 68, .3); --error-text: #ef4444;
-    --hover-accent: rgba(255, 152, 0, .18);
+  color-scheme: dark;
+  --bg-main: #0f0d0b; --bg-card: #1a1613; --bg-header: rgba(15, 13, 11, .85); --bg-input: #241f1b;
+  --accent: #d97706; --accent-hover: #f59e0b;
+  --on-accent: #14110e;
+  --text-main: #f5f0ea; --text-muted: #a1988e; --border: #2e2722;
+  --success: #10b981;
+  --shadow: 0 20px 40px rgba(0, 0, 0, .55);
+  --error-bg: rgba(239, 68, 68, .12); --error-border: rgba(239, 68, 68, .3); --error-text: #ef4444;
 }
 [data-theme="light"] {
-    color-scheme: light;
-    --bg-main: #fafafa; --bg-card: #fff; --bg-header: rgba(248, 248, 248, .85); --bg-input: #f2f2f4;
-    --accent: #d97706; --accent-hover: #b45309;
-    --text-main: #0f172a; --text-muted: #64748b; --border: #e6e6ea; --logo-color: #0f172a;
-    --success: #059669;
-    --shadow: 0 20px 40px rgba(15, 23, 42, .08); --card-shadow: 0 4px 20px rgba(15, 23, 42, .05);
-    --error-bg: rgba(239, 68, 68, .08); --error-border: rgba(239, 68, 68, .25); --error-text: #dc2626;
-    --hover-accent: rgba(180, 83, 9, .12);
+  color-scheme: light;
+  --bg-main: #f3efe8; --bg-card: #ffffff; --bg-header: rgba(243, 239, 232, .9); --bg-input: #e7e1d7;
+  --accent: #d97706; --accent-hover: #b45309;
+  --on-accent: #14110e;
+  --text-main: #181310; --text-muted: #574e46; --border: #d5cdc1;
+  --success: #047857;
+  --shadow: 0 10px 24px rgba(24, 19, 16, .08);
+  --error-bg: rgba(239, 68, 68, .08); --error-border: rgba(239, 68, 68, .25); --error-text: #dc2626;
 }
-/* Derived tokens: work in both themes */
 :root,
 [data-theme="light"] {
-    --ctrl-bg: color-mix(in srgb, var(--text-main) 5%, transparent);
-    --ctrl-bg-hover: color-mix(in srgb, var(--text-main) 9%, transparent);
-    --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent);
-    --accent-tint-strong: color-mix(in srgb, var(--accent) 24%, transparent);
-    --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
+  --ctrl-bg: color-mix(in srgb, var(--text-main) 5%, transparent);
+  --ctrl-bg-hover: color-mix(in srgb, var(--text-main) 9%, transparent);
+  --ctrl-bg-press: color-mix(in srgb, var(--text-main) 16%, transparent);
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
+  --hairline: color-mix(in srgb, var(--text-main) 7%, transparent);
+  --outline: color-mix(in srgb, var(--text-main) 8%, transparent);
+  --spring: cubic-bezier(.32, .72, 0, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
     margin: 0; color: var(--text-main);
     background: var(--bg-main);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-family: var(--font);
     -webkit-font-smoothing: antialiased;
 }
 button, input, select, textarea { font: inherit; }
@@ -43,8 +49,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 ::selection { background: greenyellow; color: #111; }
 p { margin: 0; }
 
+/* Hero: shown above the sign-in box and the link box */
+.hero { margin: 8px 0 32px; text-align: center; user-select: none; }
+.hero-title { margin: 0; color: var(--text-main); font-size: clamp(34px, 5vw, 52px); font-weight: 650; letter-spacing: -.035em; line-height: 1.08; user-select: none;}
+.hero-title span { display: block; color: var(--text-muted); user-select: none;}
+.hero-sub { margin-top: 16px; color: var(--text-muted); font-size: 17px; letter-spacing: -.01em; user-select: none;}
+
 /* Layout */
-.extractor-card { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+.extractor-card { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 16px; zoom: var(--ui-scale); }
 .error-banner { background: var(--error-bg); color: var(--error-text); padding: 11px 16px; border-radius: 14px; font-size: 13px; margin-bottom: 18px; text-align: center; }
 .section-label { display: block; margin-bottom: 10px; padding-left: 2px; color: var(--text-muted); font-size: 13px; font-weight: 500; letter-spacing: -.005em; user-select: none; }
 .panel, .hint { line-height: 1.5; }
@@ -61,7 +73,7 @@ p { margin: 0; }
 /* Inputs and buttons */
 input[type="text"] { width: 100%; padding: 14px 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-main); font-size: 15px; outline: none; }
 input::placeholder { color: var(--text-muted); user-select: none; }
-.btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 14px 20px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; transition: background .15s, transform .1s; cursor: pointer; width: 100%; user-select: none; display: flex; justify-content: center; align-items: center; text-decoration: none; }
+.btn-primary { background: var(--accent); color: var(--text-main); border: none; border-radius: 12px; padding: 14px 20px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; transition: background .15s, transform .1s; cursor: pointer; width: 100%; user-select: none; display: flex; justify-content: center; align-items: center; text-decoration: none; }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-primary:active { transform: scale(0.99); }
 .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; background: var(--accent); }
@@ -75,7 +87,7 @@ input::placeholder { color: var(--text-muted); user-select: none; }
 
 /* Bouncing dots. The animation is named bouncePattern. */
 .loader-dots { display: flex; gap: 8px; align-items: center; justify-content: center; }
-.loader-dots span { width: 8px; height: 8px; background-color: #fff; border-radius: 50%; display: inline-block; animation: bouncePattern 1.2s infinite ease-in-out both; }
+.loader-dots span { width: 8px; height: 8px; background-color: white; border-radius: 50%; display: inline-block; animation: bouncePattern 1.2s infinite ease-in-out both; }
 .loader-dots span:nth-child(1) { animation-delay: -0.45s; }
 .loader-dots span:nth-child(2) { animation-delay: -0.30s; }
 .loader-dots span:nth-child(3) { animation-delay: -0.15s; }
@@ -112,7 +124,7 @@ input::placeholder { color: var(--text-muted); user-select: none; }
 
 /* Format pills */
 .quality-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.pill-btn { order: 1; flex: 1 1 calc(25% - 8px); min-width: 96px; background: var(--ctrl-bg-hover); border: 0; color: var(--text-main); padding: 11px 12px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; text-align: center; user-select: none; transition: background .15s, color .15s; }
+.pill-btn { order: 1; flex: 1 1 calc(25% - 8px); min-width: 96px; background: var(--ctrl-bg-hover); border: 0; color: var(--text-main); padding: 7px 10px; border-radius: 10px; font-size: 13.5px; font-weight: 500; line-height: 1.25; cursor: pointer; text-align: center; user-select: none; transition: background .15s, color .15s; }
 .pill-btn:hover { background: color-mix(in srgb, var(--text-main) 16%, transparent); }
 .pill-btn.active { background: var(--text-main); color: var(--bg-main); font-weight: 600; }
 .pill-btn:disabled { opacity: .4; cursor: not-allowed; }
@@ -120,8 +132,8 @@ input::placeholder { color: var(--text-muted); user-select: none; }
 .pill-slot { position: relative; display: flex; order: 1; flex: 1 1 calc(25% - 8px); min-width: 96px; }
 .pill-slot.audio { order: 99; flex: 1 1 calc(50% - 8px); }
 .pill-slot .pill-btn { flex: 1 1 auto; min-width: 0; order: 0; }
-.pill-slot .beans-info { position: absolute; top: 5px; right: 5px; margin: 0; }
-.pill-btn small { display: block; font-size: 11px; font-weight: 400; opacity: .7; }
+.pill-slot .beans-info { position: absolute; top: 3px; right: 3px; margin: 0; }
+.pill-btn small { display: block; font-size: 10.5px; font-weight: 400; line-height: 1.2; opacity: .7; }
 
 /* Progress */
 .status { font-size: 14px; }
@@ -137,5 +149,6 @@ input::placeholder { color: var(--text-muted); user-select: none; }
 .beans-info svg { width: 15px; height: 15px; }
 .beans-info:hover, .beans-info:focus-visible { color: var(--text-main); outline: none; }
 .beans-info:focus-visible { box-shadow: 0 0 0 3px var(--accent-tint); }
-.beans-tip { position: fixed; z-index: 1600; max-width: 280px; padding: 7px 11px; border: 1px solid color-mix(in srgb, var(--text-main) 8%, transparent); border-radius: 9px; background: var(--bg-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); color: var(--text-main); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.beans-tip { position: fixed; z-index: 1600; max-width: calc(280px * var(--ui-scale)); padding: calc(7px * var(--ui-scale)) calc(11px * var(--ui-scale)); border: 1px solid var(--outline); border-radius: 9px; background: var(--bg-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); color: var(--text-main); font-size: calc(12px * var(--ui-scale)); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
 .beans-tip.show { opacity: 1; }
+.copy-line { display: block; margin-top: 6px; color: var(--text-main); user-select: all; overflow-wrap: anywhere; }

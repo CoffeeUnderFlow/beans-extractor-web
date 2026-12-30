@@ -10,6 +10,12 @@
 
 <body>
     <div class="extractor-card">
+        <!-- Shown on the sign-in and link screens only -->
+        <header id="hero" class="hero">
+            <h1 class="hero-title">Paste a link.<span>Get the file.</span></h1>
+            <p class="hero-sub">Video, audio and images from almost anywhere.</p>
+        </header>
+
         <div id="error-banner" class="error-banner" role="alert" hidden></div>
 
         <!-- SCREEN 1: sign in with today's date -->
@@ -98,7 +104,8 @@
                 <li>Runs on your own connection, so fewer sites block it</li>
                 <li>Free and open source for Windows 10 and 11</li>
             </ul>
-            <a class="btn-primary" href="https://github.com/CoffeeUnderFlow/Beans-Extractor/releases/latest" target="_blank" rel="noopener">Download from GitHub</a>
+            <a id="get-app" class="btn-primary" href="https://github.com/CoffeeUnderFlow/Beans-Extractor/releases/latest" target="_blank" rel="noopener">Download from GitHub</a>
+            <p id="app-link-note" class="hint note" hidden>A new tab couldn't open from here. Copy this address into a new tab: <span class="copy-line">github.com/CoffeeUnderFlow/Beans-Extractor/releases/latest</span></p>
             <p class="hint note">Get the Setup.exe file under Assets. It isn't code-signed, so Windows may warn you: choose More info, then Run anyway.</p>
         </div>
     </div>

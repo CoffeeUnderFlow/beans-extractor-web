@@ -34,13 +34,17 @@ const setTheme = value => {
     if (value === 'light' || value === 'dark') document.documentElement.dataset.theme = value;
 };
 setTheme(new URLSearchParams(location.search).get('theme'));
+// Only the page that embeds this one can change the theme. The embedding addresses are already
+// limited by the frame-ancestors header, so no address list is needed here.
 window.addEventListener('message', e => {
-    if (origins.includes(e.origin) && e.data && e.data.type === 'beans-theme') setTheme(e.data.theme);
+    if (e.source === window.parent && e.data && e.data.type === 'beans-theme') setTheme(e.data.theme);
 });
+const tellParentReady = () => { if (window.parent !== window) window.parent.postMessage({ type: 'beans-ready' }, '*'); };
+tellParentReady();
 fetch('/api/config').then(r => r.json()).then(c => {
     origins = c.origins || [];
     maxMb = c.max_mb || 200;
-    if (window.parent !== window) window.parent.postMessage({ type: 'beans-ready' }, '*');
+    tellParentReady();
 }).catch(() => {});
 new ResizeObserver(() => {
     if (window.parent !== window) {
@@ -111,6 +115,7 @@ const setAppReason = kind => { $('app-reason').textContent = APP_REASONS[kind]; 
 const showScreen = (name, keepError = false) => {
     screen = name;
     for (const [key, id] of Object.entries(SCREENS)) $(id).hidden = key !== name;
+    $('hero').hidden = !(name === 'login' || name === 'input');
     // The app card sits below the result, and under the link box when the limit is used up or a link failed.
     $('app-card').hidden = !(name === 'done' || (name === 'input' && (limitReached || linkFailed)));
     if (!keepError) clearError();
@@ -161,9 +166,12 @@ $('date-input').addEventListener('input', e => {
 $('login-form').addEventListener('submit', async e => {
     e.preventDefault();
     clearError();
+    const typed = $('date-input').value.trim();
+    if (!typed) { showError('No date entered. Type today\'s date.'); $('date-input').focus(); return; }
+    if (typed.replace(/\D/g, '').length < 8) { showError('Enter the full date as DD-MM-YYYY.'); $('date-input').focus(); return; }
     $('login-btn').disabled = true;
     try {
-        token = (await api('/api/login', { date: $('date-input').value })).token;
+        token = (await api('/api/login', { date: typed })).token;
         goInput();
     } catch (err) {
         showError(err.message);
@@ -269,15 +277,21 @@ const syncInspectButton = () => {
 
 const pasteFromClipboard = async () => {
     const input = $('url-input');
+    let blocked = false;
     try {
         input.value = (await navigator.clipboard.readText()).trim();
     } catch {
-        showError('Your browser blocked paste. Press Ctrl+V or long-press the box.');
+        blocked = true;
     }
     input.focus();
+    if (blocked) {
+        input.select();
+        showError('This browser blocked the paste button. Press Ctrl+V in the box, or long-press it.');
+    }
     syncInspectButton();
 };
 
+$('url-input').addEventListener('paste', clearError);
 ['input', 'select', 'keyup', 'mouseup', 'focus'].forEach(type => $('url-input').addEventListener(type, syncInspectButton));
 document.addEventListener('selectionchange', syncInspectButton);
 $('url-input').addEventListener('blur', () => setTimeout(syncInspectButton, 0));
@@ -288,6 +302,19 @@ $('inspect-clear').addEventListener('click', () => {
     clearError();
     input.focus();
     syncInspectButton();
+});
+
+/* ---------- Desktop app link ----------
+   A frame with a sandbox attribute but no allow-popups blocks new tabs, so a plain link does nothing.
+   Then the page asks the embedding site to open it, and shows the address to copy. */
+
+$('get-app').addEventListener('click', e => {
+    e.preventDefault();
+    const url = e.currentTarget.href;
+    const tab = window.open(url, '_blank');
+    if (tab) { try { tab.opener = null; } catch { /* ignore */ } return; }
+    if (window.parent !== window) window.parent.postMessage({ type: 'beans-open', url }, '*');
+    $('app-link-note').hidden = false;
 });
 
 /* ---------- Screen 3: pick a format or images ---------- */

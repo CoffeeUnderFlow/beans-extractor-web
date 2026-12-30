@@ -12,7 +12,7 @@ License: GPL-2.0-only (`LICENSE`), same as the desktop app.
 **Dropped:** playlists, subtitles, cookies, settings, about and legal pages.
 
 **Limits**
-- Sign in by typing today's date (India time, DD-MM-YYYY). It only stops simple bots. 5 wrong tries lock the visitor for 15 minutes.
+- Sign in by typing today's date (India time, DD-MM-YYYY). It only stops simple bots. 5 wrong tries lock the visitor for 15 minutes. An empty or unfinished date shows "No date entered" or "Enter the full date" and does **not** count as a wrong try.
 - 200 MB per file. Options over that are greyed out with an info icon.
 - 2 files per IP per day. After the limit, the visitor is blocked for 24 hours.
 - 30 link inspections per IP per hour.
@@ -66,11 +66,17 @@ The token goes in the `X-Beans-Token` header. `/api/file/<id>` uses the unguessa
 
 ## 7. Front end
 - Screens (separate, one at a time): `login`, `input`, `pick`, `progress`, `done`. `showScreen(name)` in `main.js`.
+- **Hero** ("Paste a link. Get the file." and the sub line, same as the desktop home screen) shows on the `login` and `input` screens only. To drop the sub line, remove `.hero-sub` from `index.html`.
+- **UI size:** `--ui-scale` at the top of `style.css` (CSS `zoom` on `.extractor-card`). The tooltip sits outside the card, so it scales itself with `calc(... * var(--ui-scale))`.
+- Colours: the "1. TOKENS" block in `style.css` (warm dark / warm light) is the owner's. Do not change it without being asked. Button text and the loading dots use `--on-accent`.
+- Format pills are kept short on purpose (about 44 px before scaling).
+- **Paste button:** reads the clipboard. If the browser refuses, it focuses and selects the box and shows a Ctrl+V hint. The embedding iframe needs `allow="clipboard-read; clipboard-write"`.
+- **Desktop app link:** `window.open`; a sandboxed iframe without `allow-popups` blocks that, so the page posts `beans-open` to the parent and shows the address to copy.
 - Input screen: only the link box. Errors go in a banner above it. The app card shows below the result.
 - Greyed pills have an info icon (`.beans-info`). **All info icons open on click, never on hover.** Click again, click elsewhere or press Esc to close.
 - Loading dots animation is named `bouncePattern` (1.2 s, 4 dots).
 - Selection colour: `greenyellow`.
-- Theme: `?theme=dark|light`, and `postMessage({type:'beans-theme', theme})` from the host. The page sends `beans-ready` and `beans-height` to the parent.
+- Theme: `?theme=dark|light`, and `postMessage({type:'beans-theme', theme})` from the host. The page accepts it only from its parent window (`e.source === window.parent`), so any site address works. The host site has to send it when its theme button is used (see the README snippet). The page sends `beans-ready`, `beans-height` and `beans-open` to the parent.
 - The page uses a solid `--bg-main` background because the iframe is as tall as its content.
 
 ## 8. Rules the owner decided

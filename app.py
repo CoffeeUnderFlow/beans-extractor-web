@@ -88,10 +88,12 @@ def login():
         minutes = limits.seconds_left("bad", ip) // 60 + 1
         return error(f"Too many wrong tries. Wait {minutes} minutes.", 429)
     typed = str(body().get("date", "")).strip().replace("/", "-")
+    if not typed:
+        return error("No date entered. Type today's date.", 400)
     try:
         given = datetime.strptime(typed, "%d-%m-%Y").date()
     except ValueError:
-        given = None
+        return error("Enter the full date as DD-MM-YYYY.", 400)
     if given != datetime.now(limits.IST).date():
         limits.hit("bad", ip, 900)
         return error("That isn't today's date. Use DD-MM-YYYY (India time).", 401)
