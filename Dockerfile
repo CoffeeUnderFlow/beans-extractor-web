@@ -8,4 +8,4 @@ RUN useradd -m beans
 USER beans
 ENV PYTHONUNBUFFERED=1
 # one worker only: the queue and tasks live in memory
-CMD gunicorn -w 1 --threads 8 --timeout 120 -b 0.0.0.0:${PORT:-10000} app:app
+CMD gunicorn -w 1 --threads 8 --timeout 120 --keep-alive 120 -b 0.0.0.0:${PORT:-10000} app:app
