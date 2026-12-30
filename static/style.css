@@ -1,6 +1,6 @@
 /* Beans Extractor web: same look as the desktop app. */
 /* UI size. Raise it to make everything bigger inside the iframe, lower it to shrink. */
-:root { --ui-scale: 1.2; }
+:root { --ui-scale: 1.0; }
 
 /* 1. TOKENS (theme profile: warm dark / warm light) ------------------------ */
 :root {
