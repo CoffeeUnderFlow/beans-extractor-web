@@ -59,7 +59,7 @@ The token goes in the `X-Beans-Token` header. `/api/file/<id>` uses the unguessa
 ## 6. Security rules (do not weaken)
 - **IPs are stored only as HMAC-SHA256 hashes** (key `SECRET_KEY`, first 24 hex chars). Keys: `files:<hash>` 24 h, `bad:<hash>` 15 min, `inspect:<hash>` 1 h, `bytes:YYYY-MM` 40 days.
 - **Client IP:** `CF-Connecting-IP` on Render, otherwise `request.remote_addr`. `X-Forwarded-For` is deliberately not used. This is **not yet tested on Render**; check per-IP counting from two networks after deploy.
-- **SSRF guard:** `guard.py` runs a local proxy on 127.0.0.1 that refuses non-public addresses and ports other than 80, 443, 8080, 8443. yt-dlp, gallery-dl and FFmpeg are forced through it. Their environment has no Upstash token and no `SECRET_KEY`.
+- **SSRF guard:** `guard.py` runs a local proxy on 127.0.0.1 that refuses non-public addresses (all addresses a name resolves to must be public; IPv4 is preferred, IPv4-mapped IPv6 is checked as IPv4) and ports other than 80, 443, 8080, 8443. yt-dlp, gallery-dl and FFmpeg are forced through it. Their environment has no Upstash token and no `SECRET_KEY`.
 - **CSP:** `default-src 'self'; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self' <ALLOWED_ORIGINS>`. This **blocks inline `style="..."`**. Use classes and the `hidden` attribute. Setting `element.style.x` from JavaScript is allowed.
 - Without the Upstash variables on Render, downloads are refused (the `Missing` store).
 - No secrets in the repo. Set them in Render.
@@ -90,6 +90,12 @@ The token goes in the `X-Beans-Token` header. `/api/file/<id>` uses the unguessa
 - Backend: Flask test client. Lua scripts tested with `fakeredis[lua]`.
 - UI: Playwright (Chromium), phone 390 px and desktop 1000 px, dark and light. **Treat any CSP warning as a failure** (inline style, style-src, script-src).
 - Run locally: `pip install -r requirements.txt`, then `python app.py`, open http://127.0.0.1:5000. Needs FFmpeg.
+
+## 9b. Logs (Render > Logs tab)
+- On every start or wake-up: `beans-web started: limits store <Upstash|Memory|Missing>, max file ..., ...`. If the store is `Missing`, a warning says the Upstash variables are not set.
+- A failed inspect or download: `inspect failed for <host>: ...` or `<mode> download failed for <host> (exit N): ...`, with the real yt-dlp / gallery-dl error. Link query strings are removed and only the host is logged, never the full link or the visitor's IP.
+- An unexpected error in the download worker is logged with a traceback (the visitor only sees "Something went wrong on the server.").
+- The code uses the `gunicorn.error` logger, so everything lands in the same log as gunicorn.
 
 ## 10. Known gaps
 - Not tested: the Docker build, real Render and Upstash, the real iframe on the site, the `CF-Connecting-IP` assumption, Cancel during a slow download.

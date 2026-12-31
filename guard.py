@@ -9,11 +9,20 @@ from urllib.parse import urlsplit
 
 
 def public_address(host, port):
+    """Return one public address for the host. Every address it resolves to must be public.
+    IPv4 is preferred, because the server may have no IPv6 route."""
+    found = []
     for info in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM):
-        ip = ipaddress.ip_address(info[4][0])
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
         if not ip.is_global or ip.is_multicast:
             raise PermissionError("private address")
-    return info[4][0]
+        found.append(ip)
+    if not found:
+        raise OSError("no address")
+    ipv4 = [ip for ip in found if ip.version == 4]
+    return str((ipv4 or found)[0])
 
 
 def check_url(url):

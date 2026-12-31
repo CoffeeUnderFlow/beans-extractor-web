@@ -1,9 +1,27 @@
 """Inspect links and run downloads, one at a time."""
-import json, os, queue, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time, zipfile
+import json, logging, os, queue, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time, zipfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import guard
 import limits
+
+# Goes to the same log as gunicorn, so it shows in Render's Logs tab.
+log = logging.getLogger("gunicorn.error")
+
+
+def clip(text, n=400):
+    """Short, safe text for the log: no link query strings (they can hold tokens), no line breaks."""
+    text = re.sub(r"\?[^\s'\"]*", "?...", str(text))
+    return " ".join(text.split())[-n:]
+
+
+def host(url):
+    try:
+        return urlsplit(url).hostname or "?"
+    except ValueError:
+        return "?"
+
 
 MAX_FILE = int(os.getenv("MAX_FILE_MB", "200")) * 1024 * 1024
 MAX_IMAGES = 50
@@ -142,6 +160,7 @@ def inspect(url):
         except MediaError:
             if code == 0:
                 raise MediaError("Playlists are only in the desktop app.")
+            log.warning("inspect failed for %s: %s", host(url), clip(err))
             raise MediaError(friendly(err))
     finally:
         INSPECTS.release()
@@ -237,6 +256,7 @@ def run(task):
         if "larger than max-filesize" in text:
             raise MediaError(TOO_BIG)
         if proc.returncode != 0:
+            log.warning("%s download failed for %s (exit %s): %s", task["mode"], host(task["url"]), proc.returncode, clip(text))
             raise MediaError(friendly(text[-3000:]))
         finish(task, folder)
     finally:
@@ -279,6 +299,8 @@ def worker():
                 raise MediaError("Cancelled.")
             run(task)
         except Exception as e:
+            if not isinstance(e, MediaError):
+                log.exception("unexpected error in download %s", task["id"][:6])
             fail(task, str(e) if isinstance(e, MediaError) else "Something went wrong on the server.")
 
 
